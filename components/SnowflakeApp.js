@@ -18,6 +18,7 @@ import LevelSelector from '../components/LevelSelector'
 type SnowflakeAppState = {
   milestoneByTrack: MilestoneMap,
   name: string,
+  evaluator: string,
   title: string,
   level: number,
   focusedTrackId: TrackId,
@@ -34,7 +35,7 @@ const hashToState = (hash: String): ?SnowflakeAppState => {
   if (hashValues[13]) result.level = decodeURI(hashValues[13])
   if (hashValues[14]) result.name = decodeURI(hashValues[14])
   if (hashValues[15]) result.cohort = decodeURI(hashValues[15])
-  //if (hashValues[16]) result.title = decodeURI(hashValues[16])
+  if (hashValues[16]) result.evaluator = decodeURI(hashValues[16])
   return result
 }
 
@@ -74,14 +75,14 @@ const emptyState = (): SnowflakeAppState => {
       'BIZDEV': 0,
     },
     focusedTrackId: 'HEADER_ONE',
-    version: "2.0.4"
+    version: "2.0.5"
   }
 }
 
 const defaultState = (): SnowflakeAppState => {
   return {
     name: 'Palantiri Name',
-    evaluator: 'Evaluator Name',
+    evaluator: 'Evaluator Name/Team',
     cohort: 'Project Management',
     title: 'Project Manager, III',
     level: 1,
@@ -106,7 +107,7 @@ const defaultState = (): SnowflakeAppState => {
 
 const stateToHash = (state: SnowflakeAppState) => {
   if (!state || !state.milestoneByTrack) return null
-  const values = trackIds.map(trackId => state.milestoneByTrack[trackId]).concat(encodeURI(state.level), encodeURI(state.name), encodeURI(state.cohort))
+  const values = trackIds.map(trackId => state.milestoneByTrack[trackId]).concat(encodeURI(state.level), encodeURI(state.name), encodeURI(state.cohort), encodeURI(state.evaluator))
   return values.join(',')
 }
 
@@ -393,6 +394,10 @@ class SnowflakeApp extends React.Component<Props, SnowflakeAppState> {
     let titles = eligibleTitles(this.state.milestoneByTrack, this.state.cohort)
     title = titles.indexOf(title) == -1 ? titles[0] : title
     this.setState({ title })
+  }
+
+  setEvaluator(evaluator: string) {
+    this.setState({ evaluator })
   }
 
   setLevel(level: number) {

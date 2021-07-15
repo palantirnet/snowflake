@@ -54,6 +54,7 @@ const coerceMilestone = (value: number): Milestone => {
 const emptyState = (): SnowflakeAppState => {
   return {
     name: '',
+    evaluator: '',
     cohort: '',
     title: '',
     level: 0,
@@ -80,6 +81,7 @@ const emptyState = (): SnowflakeAppState => {
 const defaultState = (): SnowflakeAppState => {
   return {
     name: 'Palantiri Name',
+    evaluator: 'Evaluator Name',
     cohort: 'Project Management',
     title: 'Project Manager, III',
     level: 1,
@@ -176,7 +178,17 @@ class SnowflakeApp extends React.Component<Props, SnowflakeAppState> {
             margin-right: 50px;
             padding: .25em .125em;
           }
-          .name-input:hover, .name-input:focus, .name-input:active {
+          .evaluator-input {
+            border: 0;
+            background: transparent;
+            display: inline-block;
+            margin-right: 10px;
+            color: #fff;
+            font-size: 16px;
+            line-height: 20px;
+            padding: 1em .125em;
+          }          
+          .name-input:hover, .name-input:focus, .name-input:active, .evaluator-input:hover, .evaluator-input:focus, .evaluator-input:active {
             border-color: #11a9a1;
             background-color: rgba(17, 169, 161, .125);
             outline: 0;
@@ -201,6 +213,12 @@ class SnowflakeApp extends React.Component<Props, SnowflakeAppState> {
             background-color: rgba(17, 169, 161, .125);
             cursor: pointer;
           }
+          .input-wrapper {
+            display: inline-block;
+            height: 3em;
+            border-bottom: 2px solid #7e97a0;
+            margin-right: 10px;
+          }          
           a {
             color: #109C95;
             text-decoration: none;
@@ -249,6 +267,18 @@ class SnowflakeApp extends React.Component<Props, SnowflakeAppState> {
                     onChange={e => this.setState({name: e.target.value})}
                     placeholder="Name"
                     />
+                <div className="form-input">
+                  <label>Evaluator:</label>
+                  <span className="input-wrapper">
+                  <input
+                    type="text"
+                    className="evaluator-input"
+                    value={this.state.evaluator}
+                    onChange={e => this.setState({evaluator: e.target.value})}
+                    placeholder="Evaluator"
+                  />
+                  </span>
+                </div>
                 <div className="form-input">
                   <label>Cohort:</label>
                   <span className="select-wrapper">

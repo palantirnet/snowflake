@@ -315,9 +315,9 @@ class PointSummaries extends React.Component<Props> {
             <td className="tier-label" colSpan="3" key={tier}>Milestone {tier}</td>
           )}
           </tr>
-          {/* Level numbers */}
+          {/* Level numbers up to 15 */}
           <tr>
-            {Object.entries(pointsToLevels).map((points, level) =>
+            {Object.entries(pointsToLevels).slice(0, 15).map((points, level) =>
               <td className="level-label" key={level}>{level + 1}</td>
             )}
           </tr>

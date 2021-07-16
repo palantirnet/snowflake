@@ -18,6 +18,7 @@ import LevelSelector from '../components/LevelSelector'
 type SnowflakeAppState = {
   milestoneByTrack: MilestoneMap,
   name: string,
+  evaluator: string,
   title: string,
   level: number,
   focusedTrackId: TrackId,
@@ -34,7 +35,7 @@ const hashToState = (hash: String): ?SnowflakeAppState => {
   if (hashValues[13]) result.level = decodeURI(hashValues[13])
   if (hashValues[14]) result.name = decodeURI(hashValues[14])
   if (hashValues[15]) result.cohort = decodeURI(hashValues[15])
-  //if (hashValues[16]) result.title = decodeURI(hashValues[16])
+  if (hashValues[16]) result.evaluator = decodeURI(hashValues[16])
   return result
 }
 
@@ -54,6 +55,7 @@ const coerceMilestone = (value: number): Milestone => {
 const emptyState = (): SnowflakeAppState => {
   return {
     name: '',
+    evaluator: '',
     cohort: '',
     title: '',
     level: 0,
@@ -73,13 +75,14 @@ const emptyState = (): SnowflakeAppState => {
       'BIZDEV': 0,
     },
     focusedTrackId: 'HEADER_ONE',
-    version: "2.0.4"
+    version: "2.0.5"
   }
 }
 
 const defaultState = (): SnowflakeAppState => {
   return {
     name: 'Palantiri Name',
+    evaluator: 'Evaluator Name/Team',
     cohort: 'Project Management',
     title: 'Project Manager, III',
     level: 1,
@@ -104,7 +107,7 @@ const defaultState = (): SnowflakeAppState => {
 
 const stateToHash = (state: SnowflakeAppState) => {
   if (!state || !state.milestoneByTrack) return null
-  const values = trackIds.map(trackId => state.milestoneByTrack[trackId]).concat(encodeURI(state.level), encodeURI(state.name), encodeURI(state.cohort))
+  const values = trackIds.map(trackId => state.milestoneByTrack[trackId]).concat(encodeURI(state.level), encodeURI(state.name), encodeURI(state.cohort), encodeURI(state.evaluator))
   return values.join(',')
 }
 
@@ -176,7 +179,17 @@ class SnowflakeApp extends React.Component<Props, SnowflakeAppState> {
             margin-right: 50px;
             padding: .25em .125em;
           }
-          .name-input:hover, .name-input:focus, .name-input:active {
+          .evaluator-input {
+            border: 0;
+            background: transparent;
+            display: inline-block;
+            margin-right: 10px;
+            color: #fff;
+            font-size: 16px;
+            line-height: 20px;
+            padding: 1em .125em;
+          }          
+          .name-input:hover, .name-input:focus, .name-input:active, .evaluator-input:hover, .evaluator-input:focus, .evaluator-input:active {
             border-color: #11a9a1;
             background-color: rgba(17, 169, 161, .125);
             outline: 0;
@@ -201,6 +214,12 @@ class SnowflakeApp extends React.Component<Props, SnowflakeAppState> {
             background-color: rgba(17, 169, 161, .125);
             cursor: pointer;
           }
+          .input-wrapper {
+            display: inline-block;
+            height: 3em;
+            border-bottom: 2px solid #7e97a0;
+            margin-right: 10px;
+          }          
           a {
             color: #109C95;
             text-decoration: none;
@@ -249,6 +268,18 @@ class SnowflakeApp extends React.Component<Props, SnowflakeAppState> {
                     onChange={e => this.setState({name: e.target.value})}
                     placeholder="Name"
                     />
+                <div className="form-input">
+                  <label>Evaluator:</label>
+                  <span className="input-wrapper">
+                  <input
+                    type="text"
+                    className="evaluator-input"
+                    value={this.state.evaluator}
+                    onChange={e => this.setState({evaluator: e.target.value})}
+                    placeholder="Evaluator"
+                  />
+                  </span>
+                </div>
                 <div className="form-input">
                   <label>Cohort:</label>
                   <span className="select-wrapper">
@@ -363,6 +394,10 @@ class SnowflakeApp extends React.Component<Props, SnowflakeAppState> {
     let titles = eligibleTitles(this.state.milestoneByTrack, this.state.cohort)
     title = titles.indexOf(title) == -1 ? titles[0] : title
     this.setState({ title })
+  }
+
+  setEvaluator(evaluator: string) {
+    this.setState({ evaluator })
   }
 
   setLevel(level: number) {

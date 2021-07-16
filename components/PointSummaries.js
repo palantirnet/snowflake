@@ -29,6 +29,8 @@ class PointSummaries extends React.Component<Props> {
     let allowedTier = 1
     let allowedPointsLevel = 3
     let allowedSkillsLevel = 3
+    let currentSkillTier = Math.ceil(allowedSkillsLevel / 3)
+    let currentPointsTier = Math.ceil(allowedPointsLevel / 3)
     let nextLevel = 2
     let nextTier = 1
     let nextTotal =	10
@@ -37,6 +39,8 @@ class PointSummaries extends React.Component<Props> {
     let improveTotal = 10
     let improvePoints = 0
     let improveSkills = 0
+    let targetPoints = 0
+    let targetSkills = 0
     let color = '#a7d1bc'
 
     // Set the graded level and tier.
@@ -75,6 +79,13 @@ class PointSummaries extends React.Component<Props> {
     allowedTier = Math.ceil(allowedLevel / 3)
     gradedLevel = allowedLevel
     gradedTier = allowedTier
+    // Set current tiers
+    currentPointsTier = Math.ceil(allowedPointsLevel / 3)
+    currentSkillTier = Math.ceil(allowedSkillsLevel / 3)
+    let nextPointsTier = currentPointsTier + 1
+    let nextSkillTier = currentSkillTier + 1
+    let targetPointsLevel = nextPointsTier * 3
+    let targetSkillLevel = nextSkillTier * 3
 
     // Set the next level milestone.
     if (currentLevel > allowedLevel) {
@@ -98,16 +109,31 @@ class PointSummaries extends React.Component<Props> {
       if (nextLevel >= parseInt(points[1])) {
         nextPoints = parseInt(points[0])
       }
+      if (targetPointsLevel >= parseInt(points[1])) {
+        targetPoints = parseInt(points[0])
+      }
     })
     Object.entries(skillsGate).map((points) => {
       if (nextLevel >= parseInt(points[1])) {
         nextSkills = parseInt(points[0])
+      }
+      if (targetSkillLevel >= parseInt(points[1])) {
+        targetSkills = parseInt(points[0])
       }
     })
     // Set the points for improvement.
     improveTotal = (nextTotal - gradedTotal > 0) ? nextTotal - gradedTotal : 0
     improvePoints = (nextPoints - gradedPoints > 0) ? nextPoints - gradedPoints : 0
     improveSkills = (nextSkills - gradedSkills > 0) ? nextSkills - gradedSkills : 0
+
+    let gradedClass = "graded-equal"
+    if (gradedLevel < currentLevel) {
+      gradedClass = 'graded-low'
+    }
+    if (gradedLevel > currentLevel) {
+      gradedClass = 'graded-high'
+    }
+
 
     //['#9fc855', '#11a9a1', '#fb6500', '#a7d1bc']
     const blocks = [
@@ -144,93 +170,213 @@ class PointSummaries extends React.Component<Props> {
         total: nextTotal + ' +',
       },
     ]
-
+    // ['#9fc855', '#11a9a1', '#fb6500', '#a7d1bc']
     return (
-      <table>
+      <div className="career-summary">
         <style jsx>{`
+          .career-summary__header {
+            display: flex;
+          }
+          .career-summary__header-block {
+            margin: 1em 0;
+          }
+          .career-summary__key {
+            margin-top: 2em;
+            display: flex;
+            flex-wrap: wrap;
+          }
+          .career-summary__key-heading {
+            font-size: 12px;
+            display: block;
+            width: 100%;
+            margin: 0 0 8px;
+          }
+          .key {
+            padding: 5px 8px;
+            margin-right: 10px;
+            font-weight: bold;
+          }
+          .key__meta {
+            font-weight: normal;
+            font-size: 14px;
+            font-style: italic;
+            display: block;
+          }
+          .key--current {
+            background-color: #7DA12F;
+          }
+          .key--graded {
+            background-color: #5E7B21;
+          }
+          .key--core {
+            background-color: #11a9a1;
+          }
+          .key--skills {
+            background-color: #fb6500;
+          }
           table {
-            border-spacing: 1px;
-            margin-bottom: 20px;
-            margin-left: -3px;
-            margin-top: 20px;
-          }
-          .point-summary-label {
-            font-size: 12px;
+            margin: 0;
+            border-spacing: 0;
             text-align: center;
-            font-weight: normal;
-            width: 100px;
-            height: 24px;
-            font-weight: bold;
-            background-color: #ccc;
+            width: 100%;
+            border: 3px solid #4c5b67;
           }
-          .point-summary-status {
-            font-size: 12px;
-            text-align: center;
-            font-weight: normal;
-            width: 100px;
-            height: 24px;
+          td {
+            height: 30px;
+          }
+          
+          td.breaker {
+            height: 3px;
+          }
+
+          td:nth-of-type(3n+1) {
+            border-left: 3px solid #4c5b67;
+          }
+          td.tier-label:nth-of-type(1n+1) {
+            border-left: 3px solid #4c5b67;
           }          
-          .point-summary-value {
-            width: 100px;
-            background: #eee;
-            font-size: 18px;
-            font-weight: bold;
-            line-height: 24px;
-            border-radius: 2px;
-            text-align: center;
+          # removed to allow tiers to be solid.
+          #td:not(:nth-of-type(3n+1)) {
+          #   border-left: 1px dotted #4c5b67;
+          #}
+          
+          .level-label {
+            width: 6.6666666%;
+            background-color: transparent;
+            border-right: 1px solid #4c5b67;
+            border-bottom: 1px solid #4c5b67;
           }
+          .tier-label {
+            background-color: transparent;
+            border-right: 1px solid #4c5b67;
+            border-bottom: 1px solid #4c5b67;
+          }
+          .current-full {
+            background-color: #7DA12F;
+            border-left: 1px dotted #4c5b67;
+          } 
+          .current-empty {
+            background-color: #7DA12F;
+            opacity: 0.15;
+            border-left: 1px dotted #4c5b67;
+          }          
+          .graded-full{
+            background-color: #5E7B21;
+            border-left: 1px dotted #4c5b67;
+          } 
+          .graded-empty{
+            background-color: #5E7B21;
+            opacity: 0.15;
+            border-left: 1px dotted #4c5b67;
+          } 
+          .core-full{
+            background-color: #11a9a1;
+            border: 0;
+          } 
+          .core-empty{
+            background-color: #11a9a1;
+            opacity: 0.15;
+            border: 0;
+          } 
+          .skills-full {
+            background-color: #fb6500;
+            border: 0;            
+          } 
+          .skills-empty {
+            background-color: #fb6500;
+            opacity: 0.15;
+            border: 0;            
+          }        
+          .graded-high::after {
+            font-size: 14px;
+            content:'Your grade is higher than your level.';
+            display: block;
+            font-style: italic;
+            font-weight: normal;
+          }      
+               
+          .graded-low::after {
+            font-size: 14px;
+            content:'Your grade is lower than your level.';
+            display: block;
+            font-style: italic;
+            font-weight: normal;
+          }             
         `}</style>
-        <tbody>
+
+        <header className="career-summary__header">
+          <h2>Level progression</h2>
+        </header>
+        <p>Levels are shown on the top two rows and correspond to salary levels, rated 1-15. Each of us is placed at a level based on our competency in our job category.</p>
+        <table><tbody>
+        {/* Tier numbers */}
           <tr>
-              <th></th>
-          {blocks.map(({label}, i) => (
-            <th key={i} className="point-summary-label">
-              {label}
-            </th>
-          ))}
+          {[1,2,3,4,5].map((tier) =>
+            <td className="tier-label" colSpan="3" key={tier}>Milestone {tier}</td>
+          )}
           </tr>
+          {/* Level numbers up to 15 */}
           <tr>
-              <td className="point-summary-label">Level</td>
-            {blocks.map(({level}, i) => (
-                <td key={i} className="point-summary-value">
-                  {level}
-                </td>
-            ))}
+            {Object.entries(pointsToLevels).slice(0, 15).map((points, level) =>
+              <td className="level-label" key={level}>{level + 1}</td>
+            )}
           </tr>
+          {/* Current Level */}
           <tr>
-              <td className="point-summary-label">Tier</td>
-              {blocks.map(({tier}, i) => (
-                  <td key={i} className="point-summary-value">
-                      {tier}
-                  </td>
-              ))}
+            {Object.entries(pointsToLevels).map((points, level) => {
+              var classname = (level < currentLevel) ? "current-full" : "current-empty"
+              return (
+                <td className={classname} key={level}> </td>
+              )}
+            )}
           </tr>
+          {/* Graded Level */}
           <tr>
-              <td className="point-summary-label">Core Skills</td>
-              {blocks.map(({core}, i) => (
-                  <td key={i} className="point-summary-value">
-                      {core}
-                  </td>
-              ))}
+            {Object.entries(pointsToLevels).map((points, level) => {
+              var classname = (level < gradedLevel) ? "graded-full" : "graded-empty"
+              return (
+                <td className={classname} key={level}> </td>
+              )}
+            )}
           </tr>
+          {/* Breaker breaker */}
+          <tr><td className="breaker" colSpan={15}></td></tr>
+          {/* Core tier */}
           <tr>
-              <td className="point-summary-label">T-Skills</td>
-              {blocks.map(({tscore}, i) => (
-                  <td key={i} className="point-summary-value">
-                      {tscore}
-                  </td>
-              ))}
+            {Object.entries(pointsToLevels).map((points, level) => {
+                var classname = (level < allowedPointsLevel) ? "core-full" : "core-empty"
+                return (
+                  <td className={classname} key={level}> </td>
+                )}
+            )}
           </tr>
+          {/* T-skills tier */}
           <tr>
-              <td className="point-summary-label">Total</td>
-              {blocks.map(({total}, i) => (
-                  <td key={i} className="point-summary-value" style={{"backgroundColor": color}}>
-                      {total}
-                  </td>
-              ))}
+            {Object.entries(pointsToLevels).map((points, level) => {
+              var classname = (level < allowedSkillsLevel) ? "skills-full" : "skills-empty"
+              return (
+                <td className={classname} key={level}> </td>
+              )}
+            )}
           </tr>
-        </tbody>
-      </table>
+        </tbody></table>
+        <h2>Milestones</h2>
+        <p>Milestones are shown on the bottom two rows. There are five milestones which measure competency in the categories of Foundational skills and System skills. Milestones require a minimum score in each category before you can move to the next milestone and related pay levels. As your career develops, higher levels increase your responsibilities for the success of the team as indicated by its related milestone.</p>
+        <div className="career-summary__key">
+          <h3 className="career-summary__key-heading">KEY</h3>
+          <div className="key key--current">Current level: {currentLevel}</div>
+          <div className="key key--graded"><span className={gradedClass}>Demonstrated level: {gradedLevel}</span></div>
+
+          <div className="key key--core">
+            Foundational milestone: {currentPointsTier}<br />
+            <span className="key__meta"> {gradedPoints} of {targetPoints} points</span>
+          </div>
+          <div className="key key--skills">
+            System milestone: {currentSkillTier}<br />
+            <span className="key__meta"> {gradedSkills} of {targetSkills} points</span>
+          </div>
+        </div>
+      </div>
     )
   }
 }

@@ -56,3 +56,11 @@ For the revised layout, we want the following:
 |                   PointSummaries.js                     |
 -----------------------------------------------------------
 ```
+## Releasing
+
+Releases should be coordinated with the Chief of Staff. PRs can be reviewed and
+merged, but a release should not be made unless the changes have been reviewed
+by the Chief of Staff and the release is cut in coordination with them.
+
+There is documentation in Confluence and Google Docs that needs to be updated
+anytime there is a new release.
